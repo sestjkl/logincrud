@@ -31,7 +31,12 @@ public class SecurityConfig {
                                 "/css/**",
                                 "/images/**",
                                 "/*.svg",
-                                "/*.ico"
+                                "/*.ico",
+                                "/Apresentacao/**",
+                                "/Apresentacao/css/**",
+                                "/Apresentacao/img/**",
+                                "/Apresentacao/js/**",
+                                "/Apresentacao/idex.html"
                         ).permitAll()
                         // Libera explicitamente as operações de login e cadastro na API
                         .requestMatchers(HttpMethod.POST, "/usuarios/login", "/usuarios", "/usuarios/google").permitAll()
@@ -55,3 +60,4 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 }
+```[cite: 5]
