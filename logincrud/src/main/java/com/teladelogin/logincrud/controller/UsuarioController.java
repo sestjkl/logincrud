@@ -1,12 +1,10 @@
 package com.teladelogin.logincrud.controller;
 
+import com.teladelogin.logincrud.dto.GoogleTokenRequest;
+import com.teladelogin.logincrud.dto.UsuarioResponse;
 import com.teladelogin.logincrud.model.Usuario;
 import com.teladelogin.logincrud.service.UsuarioService;
-import com.teladelogin.logincrud.dto.UsuarioResponse;
-import com.teladelogin.logincrud.dto.GoogleTokenRequest;
-
 import jakarta.validation.Valid;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -19,6 +17,7 @@ import java.util.Map;
 @RequestMapping("/usuarios")
 @CrossOrigin(origins = "*")
 public class UsuarioController {
+
     private final UsuarioService service;
     private final PasswordEncoder passwordEncoder;
 
@@ -34,7 +33,7 @@ public class UsuarioController {
     }
 
     // ==========================================
-    // DTO INTERNO PARA O CLIENT ID (Evita erros de compilação)
+    // DTO INTERNO PARA O CLIENT ID
     // ==========================================
     public static class ClientIdDto {
         private String clientId = "690401635450-q8l6o1ktvcbucr6f938hgbqvt6obuauk.apps.googleusercontent.com";
@@ -134,15 +133,15 @@ public class UsuarioController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> remover(@PathVariable Long id){
-        if(service.deletar(id)){
+    public ResponseEntity<Void> remover(@PathVariable Long id) {
+        if (service.deletar(id)) {
             return ResponseEntity.noContent().build();
         }
         return ResponseEntity.notFound().build();
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<String> tratarErro(IllegalArgumentException e){
+    public ResponseEntity<String> tratarErro(IllegalArgumentException e) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
     }
 }
