@@ -322,36 +322,51 @@
 </div>
 
 <!-- Modal: Adicionar/Editar Usuário -->
-<div id="userModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden flex items-center justify-center z-50">
+<div id="editUserModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden flex items-center justify-center z-50">
     <div class="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl border border-slate-100 space-y-6">
         <div class="flex items-center justify-between">
-            <h3 class="text-lg font-bold text-slate-900">Novo Registro de Usuário</h3>
-            <button onclick="closeModal()" aria-label="Fechar modal" class="text-slate-400 hover:text-slate-600">
+            <h3 class="text-lg font-bold text-slate-900">Editar Usuário</h3>
+            <button type="button" onclick="closeEditModal()" aria-label="Fechar modal de edição" class="text-slate-400 hover:text-slate-600">
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
         </div>
 
+        <input type="hidden" id="editUserId">
+
         <div class="space-y-4">
             <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Nome Completo</label>
-                <input type="text" id="newUserName" placeholder="Ex: Lucas Ferreira" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
+                <input type="text" id="editUserName" placeholder="Ex: Lucas Ferreira" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
             </div>
             <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">E-mail</label>
-                <input type="email" id="newUserEmail" placeholder="lucas@exemplo.com" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
+                <input type="email" id="editUserEmail" placeholder="lucas@exemplo.com" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nível de Permissão</label>
+                    <select id="editUserRole" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
+                        <option value="Usuário Comum">Usuário Comum</option>
+                        <option value="Administrador">Administrador</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+                    <select id="editUserStatus" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
+                        <option value="Ativo">Ativo</option>
+                        <option value="Inativo">Inativo</option>
+                    </select>
+                </div>
             </div>
             <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Nível de Permissão</label>
-                <select id="newUserRole" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
-                    <option value="Usuário Comum">Usuário Comum</option>
-                    <option value="Administrador">Administrador</option>
-                </select>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nova Senha <span class="text-slate-400 font-normal">(opcional)</span></label>
+                <input type="password" id="editUserPassword" placeholder="Deixe em branco para manter a atual" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500">
             </div>
         </div>
 
         <div class="flex justify-end gap-3 pt-2">
-            <button onclick="closeModal()" class="px-4 py-2 border border-slate-200 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition">Cancelar</button>
-            <button onclick="addUser()" class="px-4 py-2 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-700 shadow-md transition">Cadastrar</button>
+            <button type="button" onclick="closeEditModal()" class="px-4 py-2 border border-slate-200 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition">Cancelar</button>
+            <button type="button" onclick="saveEditUser()" class="px-4 py-2 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-700 shadow-md transition">Salvar Alterações</button>
         </div>
     </div>
 </div>
