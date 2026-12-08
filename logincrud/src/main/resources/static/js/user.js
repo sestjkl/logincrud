@@ -180,6 +180,36 @@ function closeModal() {
     if (modal) modal.classList.add("hidden");
 }
 
+function openEditModal(id) {
+    const usuario = (window.usuariosCache || []).find(u => String(u.id) === String(id));
+    if (!usuario) {
+        alert("Usuário não encontrado para edição.");
+        return;
+    }
+
+    const idInput = document.getElementById("editUserId");
+    const nameInput = document.getElementById("editUserName");
+    const emailInput = document.getElementById("editUserEmail");
+    const roleSelect = document.getElementById("editUserRole");
+    const statusSelect = document.getElementById("editUserStatus");
+    const passwordInput = document.getElementById("editUserPassword");
+
+    if (idInput) idInput.value = usuario.id;
+    if (nameInput) nameInput.value = usuario.nome || "";
+    if (emailInput) emailInput.value = usuario.email || "";
+    if (roleSelect) roleSelect.value = usuario.funcao || "Usuário Comum";
+    if (statusSelect) statusSelect.value = usuario.status || "Ativo";
+    if (passwordInput) passwordInput.value = "";
+
+    const modal = document.getElementById("editUserModal");
+    if (modal) modal.classList.remove("hidden");
+}
+
+function closeEditModal() {
+    const modal = document.getElementById("editUserModal");
+    if (modal) modal.classList.add("hidden");
+}
+
 // ==========================================
 // COMUNICAÇÃO COM O BACK-END (SPRING BOOT)
 // ==========================================
@@ -190,6 +220,7 @@ async function carregarUsuariosTabela() {
         const resposta = await fetch("/usuarios");
         if (resposta.ok) {
             const usuarios = await resposta.json();
+            window.usuariosCache = usuarios;
             const tbody = document.getElementById("userTableBody");
             const userCount = document.getElementById("userCount");
 
@@ -202,7 +233,10 @@ async function carregarUsuariosTabela() {
                         <td class="py-3.5 px-6 text-slate-500">${u.email}</td>
                         <td class="py-3.5 px-6"><span class="px-2 py-1 text-xs rounded-full bg-emerald-100 text-emerald-700">${u.status || 'Ativo'}</span></td>
                         <td class="py-3.5 px-6 text-right">
-                            <button onclick="deletarUsuario(${u.id})" class="text-rose-500 hover:text-rose-700 text-xs font-semibold">Excluir</button>
+                            <div class="inline-flex items-center justify-end gap-4">
+                                <button onclick="openEditModal(${u.id})" class="text-indigo-600 hover:text-indigo-800 text-xs font-semibold">Editar</button>
+                                <button onclick="deletarUsuario(${u.id})" class="text-rose-500 hover:text-rose-700 text-xs font-semibold">Excluir</button>
+                            </div>
                         </td>
                     `;
                     tbody.appendChild(tr);
@@ -398,6 +432,69 @@ async function addUser() {
         } else {
             const erro = await resposta.text();
             alert("Erro ao cadastrar: " + erro);
+        }
+    } catch (e) {
+        console.error("Erro de conexão:", e);
+        alert("Erro ao conectar com o servidor.");
+    }
+}
+
+// 4b. Salvar edição de usuário da tabela
+async function saveEditUser() {
+    const id = document.getElementById("editUserId")?.value;
+    const nome = document.getElementById("editUserName")?.value.trim();
+    const email = document.getElementById("editUserEmail")?.value.trim();
+    const funcao = document.getElementById("editUserRole")?.value;
+    const status = document.getElementById("editUserStatus")?.value;
+    const senha = document.getElementById("editUserPassword")?.value;
+
+    if (!id || !nome || !email) {
+        alert("Preencha nome e e-mail do usuário.");
+        return;
+    }
+
+    const usuarioOriginal = (window.usuariosCache || []).find(u => String(u.id) === String(id)) || {};
+
+    const payload = {
+        ...usuarioOriginal,
+        nome: nome,
+        email: email,
+        funcao: funcao,
+        status: status
+    };
+
+    if (senha && senha.trim() !== "") {
+        payload.senha = senha;
+    } else {
+        delete payload.senha;
+    }
+
+    try {
+        const resposta = await fetch(`/usuarios/${id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        if (resposta.ok) {
+            const usuarioAtualizado = await resposta.json();
+            alert("Usuário atualizado com sucesso!");
+            closeEditModal();
+
+            const dadosLogado = localStorage.getItem("usuarioLogado");
+            if (dadosLogado) {
+                const logadoObj = JSON.parse(dadosLogado);
+                if (String(logadoObj.id) === String(usuarioAtualizado.id)) {
+                    localStorage.setItem("usuarioLogado", JSON.stringify(usuarioAtualizado));
+                    preencherDadosNaTela(usuarioAtualizado);
+                }
+            }
+
+            carregarUsuariosTabela();
+            carregarMetricasDashboard();
+        } else {
+            const erroTexto = await resposta.text();
+            alert("Erro ao atualizar usuário (" + resposta.status + "): " + (erroTexto || "Erro desconhecido"));
         }
     } catch (e) {
         console.error("Erro de conexão:", e);
